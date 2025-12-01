@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Fake News Detector - Visual Research Poster (A2 Landscape)</title>
+    <style>
+        @page {
+            size: A2 landscape;
+            margin: 0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            background: white;
+            width: 594mm;
+            height: 420mm;
+            margin: 0 auto;
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poster-container {
+            width: 100%;
+            height: 100%;
+            border: 3px solid #1D3557;
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Section */
+        .header {
+            background: linear-gradient(135deg, #C5E3E8 0%, #A8DADC 100%);
+            padding: 15px 30px;
+            text-align: center;
+            border-bottom: 4px solid #1D3557;
+        }
+
+        .header h1 {
+            font-size: 32pt;
+            color: #1D3557;
+            font-weight: bold;
+            margin-bottom: 6px;
+            line-height: 1.1;
+        }
+
+        .header .authors {
+            font-size: 15pt;
+            color: #457B9D;
+            font-weight: 500;
+        }
+
+        /* Main Content - 4 Columns for landscape */
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1.2fr 1fr;
+            flex: 1;
+            gap: 8mm;
+            padding: 10mm;
+        }
+
+        /* Section Styling */
+        .section {
+            background: white;
+            border: 2px solid #A8DADC;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-header {
+            background: #A8DADC;
+            color: #1D3557;
+            padding: 8px 15px;
+            font-size: 14pt;
+            font-weight: bold;
+        }
+
+        .section-content {
+            padding: 12px 15px;
+            font-size: 9pt;
+            line-height: 1.35;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .section-content ul {
+            margin-left: 18px;
+            margin-top: 5px;
+        }
+
+        .section-content li {
+            margin-bottom: 3px;
+        }
+
+        /* Image Styling */
+        .diagram-img {
+            width: 100%;
+            height: auto;
+            border: 2px solid #A8DADC;
+            border-radius: 6px;
+            margin: 8px 0;
+            display: block;
+        }
+
+        .screenshot-img {
+            width: 100%;
+            height: auto;
+            border: 2px solid #457B9D;
+            border-radius: 6px;
+            margin: 8px 0;
+            display: block;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .screenshot-container {
+            margin: 10px 0;
+        }
+
+        .screenshot-caption {
+            text-align: center;
+            font-size: 8.5pt;
+            color: #457B9D;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        /* Metrics Display */
+        .metric-large {
+            text-align: center;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, #06D6A0 0%, #04A777 100%);
+            color: white;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .metric-large .number {
+            font-size: 52pt;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .metric-large .label {
+            font-size: 16pt;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* Mini Metrics Grid */
+        .mini-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .mini-metric {
+            background: linear-gradient(135deg, #F1FAEE 0%, #E8F4F8 100%);
+            border: 2px solid #A8DADC;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .mini-metric .number {
+            font-size: 20pt;
+            font-weight: bold;
+            color: #1D3557;
+        }
+
+        .mini-metric .label {
+            font-size: 8pt;
+            color: #457B9D;
+            margin-top: 3px;
+        }
+
+        /* Architecture Flow */
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .flow-box {
+            background: linear-gradient(135deg, #F1FAEE 0%, #E8F4F8 100%);
+            border: 2px solid #457B9D;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 4px 0;
+            text-align: center;
+            font-size: 9pt;
+            font-weight: 500;
+            width: 100%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .flow-box.highlight {
+            background: linear-gradient(135deg, #06D6A0 0%, #04A777 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        .flow-arrow {
+            font-size: 20pt;
+            color: #457B9D;
+            margin: 2px 0;
+        }
+
+        /* Component Boxes */
+        .component-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .component-box {
+            background: linear-gradient(135deg, #F1FAEE 0%, #E8F4F8 100%);
+            border: 2px solid #457B9D;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .component-box h4 {
+            color: #1D3557;
+            font-size: 10pt;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .component-box ul {
+            margin-left: 18px;
+            font-size: 8pt;
+            line-height: 1.3;
+        }
+
+        .component-box li {
+            margin-bottom: 2px;
+        }
+
+        /* Icons */
+        .icon {
+            font-size: 14pt;
+        }
+
+        /* Features List */
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin: 8px 0;
+        }
+
+        .feature-item {
+            background: #F1FAEE;
+            border-left: 3px solid #06D6A0;
+            padding: 6px 10px;
+            font-size: 8pt;
+            border-radius: 3px;
+        }
+
+        /* List Styling */
+        .checkmark {
+            color: #06D6A0;
+            font-weight: bold;
+            margin-right: 4px;
+        }
+
+        .bullet {
+            color: #457B9D;
+            font-weight: bold;
+            margin-right: 4px;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1D3557;
+            color: white;
+            padding: 8px 25px;
+            text-align: center;
+            font-size: 9pt;
+        }
+
+        /* Print Optimization */
+        @media print {
+            body {
+                width: 594mm;
+                height: 420mm;
+                margin: 0;
+                padding: 0;
+            }
+
+            .poster-container {
+                page-break-inside: avoid;
+            }
+        }
+
+        .highlight-box {
+            background: #FFF3CD;
+            border-left: 3px solid #F77F00;
+            padding: 8px 12px;
+            margin: 8px 0;
+            font-size: 8pt;
+            line-height: 1.3;
+        }
+
+        .key-points {
+            background: #E8F4F8;
+            border: 2px solid #457B9D;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        .key-points h5 {
+            color: #1D3557;
+            font-size: 10pt;
+            margin-bottom: 6px;
+        }
+
+        .key-points ul {
+            font-size: 8.5pt;
+            line-height: 1.4;
+        }
+
+        strong {
+            color: #1D3557;
+        }
+    </style>
+</head>
+<body>
+    <div class="poster-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Hybrid Fake News Detector: AI-Powered Misinformation Detection System</h1>
+            <div class="authors">Department of Computer Science | University Name | Student Name</div>
+        </div>
+
+        <!-- Main Content - 4 Columns -->
+        <div class="content">
+            <!-- COLUMN 1: Introduction & Architecture -->
+            <div style="display: flex; flex-direction: column; gap: 8mm;">
+                <!-- Introduction -->
+                <div class="section">
+                    <div class="section-header">🎯 Problem & Solution</div>
+                    <div class="section-content">
+                        <div class="key-points">
+                            <h5>The Challenge</h5>
+                            <ul>
+                                <li>Misinformation spreads 6× faster</li>
+                                <li>Traditional methods can't scale</li>
+                            </ul>
+                        </div>
+
+                        <div class="key-points" style="background: linear-gradient(135deg, #E8F5F1 0%, #D0F0E6 100%); border-color: #06D6A0;">
+                            <h5>Our Solution</h5>
+                            <ul>
+                                <li><strong>96.46% accuracy</strong> ensemble</li>
+                                <li><strong>157,000+</strong> training articles</li>
+                                <li><strong>3-layer</strong> verification system</li>
+                            </ul>
+                        </div>
+
+                        <div style="margin-top: 10px;">
+                            <strong style="display: block; margin-bottom: 5px; font-size: 10pt;">Applications</strong>
+                            <div class="features-grid">
+                                <div class="feature-item">🏢 Newsrooms</div>
+                                <div class="feature-item">📱 Social Media</div>
+                                <div class="feature-item">🎓 Education</div>
+                                <div class="feature-item">🔬 Research</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Architecture Diagram -->
+                <div class="section">
+                    <div class="section-header">🏗️ System Architecture</div>
+                    <div class="section-content">
+                        <img src="diagram_architecture.png" alt="System Architecture" class="diagram-img">
+                        
+                        <div class="flow-diagram" style="margin-top: 10px;">
+                            <div class="flow-box">📄 Article Input</div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-box" style="background: #E8F4F8;">
+                                <strong>Multi-Layer Analysis</strong><br>
+                                <span style="font-size: 8pt;">ML (50%) + AI (30%) + Web (20%)</span>
+                            </div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-box highlight">✓ VERDICT + Confidence</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Flow Diagram -->
+                <div class="section">
+                    <div class="section-header">📊 Data Flow</div>
+                    <div class="section-content">
+                        <img src="diagram_dfd_level0.png" alt="Data Flow Diagram" class="diagram-img">
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: Results & Screenshots -->
+            <div style="display: flex; flex-direction: column; gap: 8mm;">
+                <!-- Results -->
+                <div class="section">
+                    <div class="section-header">📈 Performance Results</div>
+                    <div class="section-content">
+                        <div class="metric-large">
+                            <div class="number">96.46%</div>
+                            <div class="label">ACCURACY</div>
+                        </div>
+
+                        <div class="mini-metrics">
+                            <div class="mini-metric">
+                                <div class="number">95.84%</div>
+                                <div class="label">PRECISION</div>
+                            </div>
+                            <div class="mini-metric">
+                                <div class="number">97.14%</div>
+                                <div class="label">RECALL</div>
+                            </div>
+                            <div class="mini-metric">
+                                <div class="number">95.79%</div>
+                                <div class="label">REAL ACC.</div>
+                            </div>
+                            <div class="mini-metric">
+                                <div class="number">97.14%</div>
+                                <div class="label">FAKE ACC.</div>
+                            </div>
+                        </div>
+
+                        <div class="key-points">
+                            <h5>Validation Results</h5>
+                            <ul style="font-size: 8pt;">
+                                <li><span class="checkmark">✓</span> 97.10% on 1,000 samples</li>
+                                <li><span class="checkmark">✓</span> 100% on 50 validation set</li>
+                                <li><span class="checkmark">✓</span> 95%+ across all datasets</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screenshot 1 -->
+                <div class="section">
+                    <div class="section-header">💻 Web Interface</div>
+                    <div class="section-content">
+                        <div class="screenshot-container">
+                            <img src="Screenshot 2025-11-29 064756.png" alt="Dashboard Screenshot" class="screenshot-img">
+                            <div class="screenshot-caption">Real-time Analysis Dashboard</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screenshot 2 -->
+                <div class="section">
+                    <div class="section-header">📊 Analytics Dashboard</div>
+                    <div class="section-content">
+                        <div class="screenshot-container">
+                            <img src="Screenshot 2025-11-29 065111.png" alt="Analytics Screenshot" class="screenshot-img">
+                            <div class="screenshot-caption">Historical Analysis & Statistics</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 3: Methodology & Flowchart -->
+            <div style="display: flex; flex-direction: column; gap: 8mm;">
+                <!-- Flowchart -->
+                <div class="section">
+                    <div class="section-header">🔄 Processing Flowchart</div>
+                    <div class="section-content">
+                        <img src="diagram_flowchart.png" alt="Processing Flowchart" class="diagram-img">
+                    </div>
+                </div>
+
+                <!-- ML Pipeline -->
+                <div class="section">
+                    <div class="section-header">🤖 ML Pipeline</div>
+                    <div class="section-content">
+                        <div class="key-points">
+                            <h5>Text Preprocessing</h5>
+                            <ul style="font-size: 8pt;">
+                                <li>Lowercase conversion</li>
+                                <li>URL/email removal</li>
+                                <li>Remove words &lt; 3 chars ⭐</li>
+                                <li>Whitespace normalization</li>
+                            </ul>
+                        </div>
+
+                        <div class="key-points">
+                            <h5>TF-IDF Vectorization</h5>
+                            <ul style="font-size: 8pt;">
+                                <li><strong>8,000</strong> features</li>
+                                <li><strong>Trigrams</strong> (1-3)</li>
+                                <li>min_df: 3, max_df: 0.8</li>
+                            </ul>
+                        </div>
+
+                        <div class="key-points">
+                            <h5>5-Model Ensemble</h5>
+                            <ul style="font-size: 8pt;">
+                                <li>Logistic Regression</li>
+                                <li>SGD Classifier</li>
+                                <li>Calibrated LinearSVC</li>
+                                <li>Random Forest (200 trees)</li>
+                                <li>Gradient Boosting (100 iter)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Training Data -->
+                <div class="section">
+                    <div class="section-header">📚 Training Datasets</div>
+                    <div class="section-content">
+                        <div class="mini-metrics" style="grid-template-columns: 1fr 1fr;">
+                            <div class="mini-metric">
+                                <div class="number" style="font-size: 16pt;">44,898</div>
+                                <div class="label">ISOT</div>
+                            </div>
+                            <div class="mini-metric">
+                                <div class="number" style="font-size: 16pt;">72,134</div>
+                                <div class="label">WELFake</div>
+                            </div>
+                            <div class="mini-metric">
+                                <div class="number" style="font-size: 16pt;">34,416</div>
+                                <div class="label">Kaggle</div>
+                            </div>
+                            <div class="mini-metric">
+                                <div class="number" style="font-size: 16pt;">6,335</div>
+                                <div class="label">Other</div>
+                            </div>
+                        </div>
+
+                        <div class="key-points" style="background: linear-gradient(135deg, #E8F5F1 0%, #D0F0E6 100%); border-color: #06D6A0;">
+                            <h5 style="text-align: center;">Total Training Data</h5>
+                            <div style="text-align: center; font-size: 24pt; font-weight: bold; color: #1D3557; margin-top: 5px;">
+                                157,783
+                            </div>
+                            <div style="text-align: center; font-size: 8pt; color: #457B9D; margin-top: 3px;">
+                                articles (59,220 balanced samples)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 4: Components & Conclusions -->
+            <div style="display: flex; flex-direction: column; gap: 8mm;">
+                <!-- System Components -->
+                <div class="section">
+                    <div class="section-header">⚙️ Key Components</div>
+                    <div class="section-content">
+                        <div class="component-grid">
+                            <div class="component-box">
+                                <h4><span class="icon">🤖</span> ML Engine</h4>
+                                <ul>
+                                    <li>5-algorithm ensemble</li>
+                                    <li>Soft voting strategy</li>
+                                    <li>96.46% base accuracy</li>
+                                </ul>
+                            </div>
+
+                            <div class="component-box">
+                                <h4><span class="icon">🧠</span> Gemini AI</h4>
+                                <ul>
+                                    <li>7-factor credibility analysis</li>
+                                    <li>Logical fallacy detection</li>
+                                    <li>Evidence evaluation</li>
+                                </ul>
+                            </div>
+
+                            <div class="component-box">
+                                <h4><span class="icon">🌐</span> Web Verify</h4>
+                                <ul>
+                                    <li>GNews API real-time search</li>
+                                    <li>Trusted source database</li>
+                                    <li>Cross-reference validation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ERD -->
+                <div class="section">
+                    <div class="section-header">🗄️ Database Schema</div>
+                    <div class="section-content">
+                        <img src="diagram_erd.png" alt="Entity Relationship Diagram" class="diagram-img">
+                    </div>
+                </div>
+
+                <!-- Advanced Features -->
+                <div class="section">
+                    <div class="section-header">✨ Advanced Features</div>
+                    <div class="section-content">
+                        <div class="features-grid">
+                            <div class="feature-item"><span class="checkmark">✓</span> Explainable AI</div>
+                            <div class="feature-item"><span class="checkmark">✓</span> Red Flag Detection</div>
+                            <div class="feature-item"><span class="checkmark">✓</span> Word Importance</div>
+                            <div class="feature-item"><span class="checkmark">✓</span> Phrase Highlight</div>
+                            <div class="feature-item"><span class="checkmark">✓</span> SQLite Tracking</div>
+                            <div class="feature-item"><span class="checkmark">✓</span> 5-Star Feedback</div>
+                            <div class="feature-item"><span class="checkmark">✓</span> Topic Categories</div>
+                            <div class="feature-item"><span class="checkmark">✓</span> REST API</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conclusions -->
+                <div class="section">
+                    <div class="section-header">🎯 Key Findings</div>
+                    <div class="section-content">
+                        <div class="key-points" style="background: linear-gradient(135deg, #E8F5F1 0%, #D0F0E6 100%); border-color: #06D6A0;">
+                            <h5>Achievements</h5>
+                            <ul style="font-size: 8pt;">
+                                <li><span class="checkmark">✓</span> <strong>96.46%</strong> multi-layer accuracy</li>
+                                <li><span class="checkmark">✓</span> Validated across 4 datasets</li>
+                                <li><span class="checkmark">✓</span> Production-ready application</li>
+                                <li><span class="checkmark">✓</span> Full explainability support</li>
+                            </ul>
+                        </div>
+
+                        <div class="highlight-box">
+                            <strong>⚠️ Important:</strong> Requires full articles (500+ chars) for optimal results.
+                        </div>
+
+                        <div class="key-points">
+                            <h5>Future Work</h5>
+                            <ul style="font-size: 8pt;">
+                                <li><span class="bullet">•</span> Multi-language support</li>
+                                <li><span class="bullet">•</span> Social media optimization</li>
+                                <li><span class="bullet">•</span> Real-time model updates</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acknowledgments -->
+                <div class="section">
+                    <div class="section-header">🙏 Acknowledgments</div>
+                    <div class="section-content" style="font-size: 8pt;">
+                        <strong>Technology Stack</strong>
+                        <ul>
+                            <li>Python 3.10, scikit-learn</li>
+                            <li>Google Gemini AI, GNews API</li>
+                            <li>Streamlit, FastAPI</li>
+                        </ul>
+
+                        <div style="margin-top: 8px; text-align: center; padding: 8px; background: #F1FAEE; border-radius: 4px;">
+                            <strong>Model v2.0</strong> | November 2025
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Contact: [email] | Repository: github.com/your-repo | Powered by Google Gemini AI & GNews API
+        </div>
+    </div>
+</body>
+</html>

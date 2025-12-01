@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Fake News Detector - Research Poster (A2 Landscape)</title>
+    <style>
+        @page {
+            size: A2 landscape;
+            margin: 0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            background: white;
+            width: 594mm;
+            height: 420mm;
+            margin: 0 auto;
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poster-container {
+            width: 100%;
+            height: 100%;
+            border: 4px solid #000;
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Section */
+        .header {
+            background: linear-gradient(180deg, #B8D8DD 0%, #A8CBCF 100%);
+            padding: 20px 40px;
+            text-align: center;
+            border-bottom: 3px solid #000;
+        }
+
+        .header h1 {
+            font-size: 36pt;
+            color: #000;
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.15;
+        }
+
+        .header .subtitle {
+            font-size: 18pt;
+            color: #000;
+            font-weight: normal;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 12mm;
+            padding: 12mm;
+            flex: 1;
+        }
+
+        /* Sections */
+        .section {
+            border: 3px solid #000;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: linear-gradient(180deg, #B8D8DD 0%, #A8CBCF 100%);
+            color: #000;
+            padding: 12px 20px;
+            font-size: 22pt;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 3px solid #000;
+        }
+
+        .section-content {
+            padding: 18px 22px;
+            font-size: 11pt;
+            line-height: 1.5;
+            flex: 1;
+            overflow: auto;
+        }
+
+        /* Introduction section */
+        .introduction {
+            grid-column: 1;
+            grid-row: 1 / 3;
+        }
+
+        /* Results section - CENTER, spans both rows */
+        .results {
+            grid-column: 2;
+            grid-row: 1 / 3;
+        }
+
+        /* The Elements section */
+        .elements {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        /* Conclusions section */
+        .conclusions {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        /* Methodology - bottom left overlay style */
+        .methodology {
+            position: absolute;
+            bottom: 12mm;
+            left: 12mm;
+            width: calc((100% - 48mm) / 3);
+            height: auto;
+            max-height: 35%;
+            background: white;
+            border: 3px solid #000;
+            z-index: 10;
+        }
+
+        /* Acknowledgments - bottom right */
+        .acknowledgments {
+            position: absolute;
+            bottom: 12mm;
+            right: 12mm;
+            width: calc((100% - 48mm) / 3);
+            height: auto;
+            max-height: 35%;
+            background: white;
+            border: 3px solid #000;
+            z-index: 10;
+        }
+
+        /* Typography */
+        .section-content h3 {
+            font-size: 13pt;
+            font-weight: bold;
+            margin-top: 12px;
+            margin-bottom: 8px;
+            color: #000;
+            text-transform: uppercase;
+        }
+
+        .section-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .section-content p {
+            margin-bottom: 10px;
+            text-align: justify;
+            line-height: 1.45;
+        }
+
+        .section-content ul {
+            margin-left: 25px;
+            margin-bottom: 10px;
+        }
+
+        .section-content li {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        /* Screenshots in Results */
+        .screenshot-container {
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .screenshot-img {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #555;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .screenshot-caption {
+            font-size: 10pt;
+            font-weight: bold;
+            margin-top: 6px;
+            color: #333;
+        }
+
+        /* Charts and diagrams */
+        .chart-placeholder {
+            background: #f5f5f5;
+            border: 2px solid #333;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Metrics box */
+        .metrics-box {
+            background: linear-gradient(135deg, #E8F5F1 0%, #D0F0E6 100%);
+            border: 2px solid #06D6A0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 12px 0;
+            text-align: center;
+        }
+
+        .metrics-box .big-number {
+            font-size: 48pt;
+            font-weight: bold;
+            color: #000;
+            line-height: 1;
+        }
+
+        .metrics-box .label {
+            font-size: 16pt;
+            font-weight: bold;
+            color: #000;
+            margin-top: 5px;
+        }
+
+        /* Table styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 10pt;
+        }
+
+        table th, table td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: left;
+        }
+
+        table th {
+            background: #B8D8DD;
+            font-weight: bold;
+        }
+
+        /* Component boxes for Elements section */
+        .component-item {
+            background: #f9f9f9;
+            border: 2px solid #666;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .component-item h4 {
+            font-size: 12pt;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .component-item img {
+            width: 80%;
+            max-width: 150px;
+            height: auto;
+            margin: 8px auto;
+            display: block;
+        }
+
+        /* Print optimization */
+        @media print {
+            body {
+                width: 594mm;
+                height: 420mm;
+                margin: 0;
+                padding: 0;
+            }
+        }
+
+        .highlight {
+            background: #FFF9C4;
+            padding: 2px 5px;
+            font-weight: bold;
+        }
+
+        strong {
+            font-weight: bold;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="poster-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Hybrid Fake News Detector: Machine Learning System for Misinformation Detection</h1>
+            <div class="subtitle">Student Name, Department of Computer Science<br>University Name, City, State</div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-content">
+            <!-- Introduction Section (Left, spans both rows) -->
+            <div class="section introduction">
+                <div class="section-header">Introduction</div>
+                <div class="section-content">
+                    <p>
+                        The Hybrid Fake News Detector is a state-of-the-art machine learning application designed to combat the spread of misinformation. With the rapid proliferation of fake news across social media and digital platforms, automated detection systems have become critical.
+                    </p>
+
+                    <h3>The Problem</h3>
+                    <ul>
+                        <li><strong>Misinformation spreads 6× faster</strong> than truth on social media platforms</li>
+                        <li>Traditional fact-checking methods cannot scale to handle the volume</li>
+                        <li>Manual verification is time-consuming and resource-intensive</li>
+                        <li>Critical need for automated, accurate detection systems</li>
+                    </ul>
+
+                    <h3>Our Solution</h3>
+                    <p>
+                        Our project implements a <strong>multi-layer verification system</strong> that combines three powerful approaches:
+                    </p>
+                    <ul>
+                        <li><strong>Machine Learning:</strong> 5-model ensemble trained on 157,000+ articles</li>
+                        <li><strong>AI Analysis:</strong> Google Gemini AI for credibility assessment</li>
+                        <li><strong>Web Verification:</strong> Real-time cross-referencing with trusted sources</li>
+                    </ul>
+
+                    <h3>Applications</h3>
+                    <ul>
+                        <li><strong>Newsrooms</strong> - Pre-publication verification of sources</li>
+                        <li><strong>Social Media</strong> - Content moderation and fact-checking</li>
+                        <li><strong>Education</strong> - Teaching news literacy and critical thinking</li>
+                        <li><strong>Research</strong> - Academic studies on misinformation patterns</li>
+                    </ul>
+
+                    <h3>Why Do Fake News Articles Succeed?</h3>
+                    <p>
+                        To understand the problem, we analyzed patterns in fake news:
+                    </p>
+                    <ul>
+                        <li>Emotional language and sensationalism</li>
+                        <li>Lack of credible source attribution</li>
+                        <li>Conspiracy theory indicators</li>
+                        <li>Medical misinformation claims</li>
+                        <li>Clickbait headlines and manipulation tactics</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Results Section (Center, spans both rows) -->
+            <div class="section results">
+                <div class="section-header">Results</div>
+                <div class="section-content">
+                    <div class="metrics-box">
+                        <div class="big-number">96.46%</div>
+                        <div class="label">OVERALL ACCURACY</div>
+                    </div>
+
+                    <h3>Performance Metrics</h3>
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Score</th>
+                            <th>Details</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Accuracy</strong></td>
+                            <td><strong>96.46%</strong></td>
+                            <td>Test set performance</td>
+                        </tr>
+                        <tr>
+                            <td>Precision</td>
+                            <td>95.84%</td>
+                            <td>Reliability of fake detection</td>
+                        </tr>
+                        <tr>
+                            <td>Recall</td>
+                            <td>97.14%</td>
+                            <td>Catches vast majority of fakes</td>
+                        </tr>
+                        <tr>
+                            <td>F1-Score</td>
+                            <td>96.48%</td>
+                            <td>Balanced performance</td>
+                        </tr>
+                        <tr style="background: #E8F5F1;">
+                            <td>REAL Accuracy</td>
+                            <td>95.79%</td>
+                            <td>True positive rate</td>
+                        </tr>
+                        <tr style="background: #FFE8E8;">
+                            <td>FAKE Accuracy</td>
+                            <td>97.14%</td>
+                            <td>False positive detection</td>
+                        </tr>
+                    </table>
+
+                    <h3>Application Interface</h3>
+                    <div class="screenshot-container">
+                        <img src="Screenshot 2025-11-29 064756.png" alt="Analysis Dashboard" class="screenshot-img">
+                        <div class="screenshot-caption">Fig. 1: Real-time Analysis Dashboard - Article Classification Interface</div>
+                    </div>
+
+                    <div class="screenshot-container">
+                        <img src="Screenshot 2025-11-29 065111.png" alt="Analytics Dashboard" class="screenshot-img">
+                        <div class="screenshot-caption">Fig. 2: Historical Analytics Dashboard - Statistics and Trends Visualization</div>
+                    </div>
+
+                    <h3>Validation Results</h3>
+                    <ul>
+                        <li><strong>Quick Test:</strong> 97.10% accuracy on 1,000 WELFake samples</li>
+                        <li><strong>Final Validation:</strong> 100% on 50 balanced samples</li>
+                        <li><strong>Cross-Dataset:</strong> Consistent 95%+ performance across all datasets</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- The Elements Section (Top Right) -->
+            <div class="section elements">
+                <div class="section-header">The Elements</div>
+                <div class="section-content">
+                    <div class="component-item">
+                        <h4>🤖 Machine Learning Engine</h4>
+                        <p style="font-size: 9.5pt; text-align: center;">
+                            5-algorithm ensemble with soft voting strategy
+                        </p>
+                        <ul style="font-size: 9.5pt; text-align: left;">
+                            <li>Logistic Regression</li>
+                            <li>SGD Classifier</li>
+                            <li>Calibrated LinearSVC</li>
+                            <li>Random Forest</li>
+                            <li>Gradient Boosting</li>
+                        </ul>
+                    </div>
+
+                    <div class="component-item">
+                        <h4>🧠 Gemini AI Analysis</h4>
+                        <p style="font-size: 9.5pt; text-align: center;">
+                            7-factor credibility assessment
+                        </p>
+                        <ul style="font-size: 9.5pt; text-align: left;">
+                            <li>Source credibility check</li>
+                            <li>Evidence quality evaluation</li>
+                            <li>Emotional manipulation detection</li>
+                            <li>Logical fallacy identification</li>
+                        </ul>
+                    </div>
+
+                    <div class="component-item">
+                        <h4>🌐 Web Verification</h4>
+                        <p style="font-size: 9.5pt; text-align: center;">
+                            Real-time source cross-referencing
+                        </p>
+                        <ul style="font-size: 9.5pt; text-align: left;">
+                            <li>GNews API integration</li>
+                            <li>Trusted source database</li>
+                            <li>Cross-reference validation</li>
+                            <li>Confidence boosting</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conclusions Section (Bottom Right) -->
+            <div class="section conclusions">
+                <div class="section-header">Conclusions</div>
+                <div class="section-content">
+                    <p>
+                        The following can be inferred from the results:
+                    </p>
+
+                    <ul>
+                        <li><strong>The ensemble model (Fig. 1) effectively achieves 96.46% accuracy</strong> through multi-layer verification combining machine learning, AI analysis, and web search.</li>
+                        
+                        <li><strong>Gemini AI analysis (Fig. 2) provides 7-factor credibility assessment</strong> that enhances the ML model's base predictions with contextual understanding.</li>
+                        
+                        <li><strong>Real-time web verification boosts confidence</strong> by cross-referencing content with trusted news sources (Reuters, BBC, AP, NYTimes).</li>
+                        
+                        <li><strong>The system requires full-length articles (500+ characters) for optimal performance</strong> as the model was trained on complete news articles averaging 2,400 characters.</li>
+                    </ul>
+
+                    <p style="margin-top: 15px;">
+                        <strong>Future Work:</strong> The current implementation demonstrates strong generalization across multiple datasets. Further study will involve extending the system to support multi-language detection, social media post optimization, and real-time model updates with user feedback integration.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Methodology Section (Overlay - Bottom Left) -->
+        <div class="section methodology">
+            <div class="section-header">Methodology</div>
+            <div class="section-content" style="font-size: 10pt;">
+                <h3 style="font-size: 11pt;">System Architecture</h3>
+                <p style="font-size: 9.5pt;">
+                    Article Input → ML Model (50%) + Gemini AI (30%) + Web Search (20%) → Final Verdict + Confidence Score
+                </p>
+
+                <h3 style="font-size: 11pt;">Text Preprocessing</h3>
+                <ul style="font-size: 9.5pt;">
+                    <li>Lowercase conversion and URL removal</li>
+                    <li>Special character filtering</li>
+                    <li>Remove words < 3 characters</li>
+                    <li>Whitespace normalization</li>
+                </ul>
+
+                <h3 style="font-size: 11pt;">TF-IDF Vectorization</h3>
+                <ul style="font-size: 9.5pt;">
+                    <li><strong>8,000 features</strong> with trigrams (1-3)</li>
+                    <li>min_df=3, max_df=0.8</li>
+                    <li>English stop words removed</li>
+                </ul>
+
+                <h3 style="font-size: 11pt;">Training Data</h3>
+                <ul style="font-size: 9.5pt;">
+                    <li>ISOT Dataset: 44,898 articles</li>
+                    <li>WELFake Dataset: 72,134 articles</li>
+                    <li>Kaggle Fake-Real: 34,416 articles</li>
+                    <li>Other datasets: 6,335 articles</li>
+                    <li><strong>Total: 157,783 articles (59,220 balanced)</strong></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Acknowledgments Section (Overlay - Bottom Right) -->
+        <div class="section acknowledgments">
+            <div class="section-header">Acknowledgments</div>
+            <div class="section-content" style="font-size: 10pt;">
+                <p>
+                    This research has been developed using multiple publicly available fake news datasets and powered by state-of-the-art technologies.
+                </p>
+
+                <h3 style="font-size: 11pt;">Datasets</h3>
+                <ul style="font-size: 9.5pt;">
+                    <li>ISOT Dataset (University of Victoria)</li>
+                    <li>WELFake Dataset (Kaggle)</li>
+                    <li>Kaggle Fake-Real News Dataset</li>
+                    <li>fake_or_real_news Dataset</li>
+                </ul>
+
+                <h3 style="font-size: 11pt;">Technology Stack</h3>
+                <ul style="font-size: 9.5pt;">
+                    <li>Python 3.10 with scikit-learn</li>
+                    <li>Google Gemini 2.5 Flash API</li>
+                    <li>GNews API for real-time verification</li>
+                    <li>Streamlit web interface</li>
+                    <li>FastAPI for REST endpoints</li>
+                </ul>
+
+                <p style="margin-top: 10px; font-size: 9.5pt;">
+                    <strong>Model Version:</strong> 2.0_advanced | <strong>Training Date:</strong> November 2025
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

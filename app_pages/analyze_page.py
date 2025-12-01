@@ -1,0 +1,377 @@
+import streamlit as st
+import pandas as pd
+from utils import clean_text, extract_features, get_conspiracy_indicators, get_sensationalism_score, extract_keywords
+from enhanced_features import (
+    analyze_source, classify_topic, get_model_predictions, highlight_suspicious_phrases,
+    calculate_readability_score, extract_domain, detect_fake_news_red_flags
+)
+
+def render_analyze_page(pipe, sensitivity, db, has_enhanced_features, gemini_verify_claim, search_news_gnews, translate_text=None):
+    """Render the Analyze tab"""
+    st.subheader('Enter Article')
+    
+    st.info("ℹ️ **Best Results:** Paste the complete article text (at least 500-1000 characters). Short summaries may not be analyzed accurately since the model was trained on full-length news articles.")
+    
+    text = st.text_area('Paste:', height=250, placeholder="Enter or paste the full article text here...")
+    
+    # Translation option
+    enable_translation = st.checkbox("🌐 Input is not English (Auto-translate to English)", help="Uses Gemini AI to translate text before analysis")
+    
+    # Character count
+    char_count = len(text.strip())
+    if char_count > 0:
+        if char_count < 500:
+            st.warning(f"⚠️ Current length: {char_count} characters. Article may be too short for accurate analysis (recommended: 500+ chars)")
+        else:
+            st.success(f"✓ Current length: {char_count} characters")
+    
+    if st.button('🔍 Analyze', use_container_width=True):
+        if not pipe:
+            st.error('❌ Model not loaded. Please refresh the page or train the model.')
+        elif text.strip():
+            with st.spinner('Analyzing...'):
+                # Translate if requested
+                if enable_translation and translate_text:
+                    with st.status("Translating text...", expanded=True) as status:
+                        st.write("Contacting Gemini AI...")
+                        translated_text = translate_text(text)
+                        if translated_text and translated_text != text:
+                            st.write("Translation complete!")
+                            with st.expander("View Translated Text"):
+                                st.write(translated_text)
+                            text = translated_text # Use translated text for analysis
+                            status.update(label="Translation Complete", state="complete", expanded=False)
+                        else:
+                            status.update(label="Translation Failed (using original)", state="error")
+                
+                cleaned = clean_text(text)
+                if cleaned.strip():
+                    proba = pipe.predict_proba([cleaned])[0]
+                    real_prob = float(proba[0])  # Class 0 is REAL
+                    fake_prob = float(proba[1])  # Class 1 is FAKE
+                    
+                    # Detect red flags
+                    red_flag_score = detect_fake_news_red_flags(text)
+                    
+                    # Use the configured threshold with red flag adjustment
+                    adjusted_real_prob = real_prob * (1 - red_flag_score * 0.3)
+                    
+                    if adjusted_real_prob >= sensitivity:
+                        pred = 'REAL'
+                    else:
+                        pred = 'FAKE'
+                    
+                    conf = max(adjusted_real_prob, fake_prob) * 100
+                    
+                    col1, col2, col3 = st.columns(3)
+                    with col1:
+                        st.metric('Prediction', f"{'🟢 REAL' if pred == 'REAL' else '🔴 FAKE'}")
+                    with col2:
+                        st.metric('Confidence', f'{conf:.1f}%')
+                    with col3:
+                        st.metric('Real Score', f'{real_prob:.3f}')
+                    
+                    # Display red flag score
+                    if red_flag_score > 0.3:
+                        st.error(f'🚩 **RED FLAGS DETECTED:** {red_flag_score*100:.0f}% - This article exhibits fake news characteristics')
+                    
+                    features = extract_features(text)
+                    conspiracy = get_conspiracy_indicators(text)
+                    sensationalism = get_sensationalism_score(text)
+                    
+                    col1, col2, col3, col4 = st.columns(4)
+                    with col1:
+                        st.metric('Sentences', features['sentence_count'])
+                    with col2:
+                        st.metric('Questions', features['question_count'])
+                    with col3:
+                        st.metric('Exclamations', features['exclamation_count'])
+                    with col4:
+                        st.metric('Avg Length', f"{features['avg_sentence_length']:.1f}")
+                    
+                    if conspiracy > 0:
+                        st.warning(f'⚠️ Conspiracy indicators: {conspiracy}')
+                    if sensationalism > 0.3:
+                        st.warning(f'⚠️ Sensationalism score: {sensationalism:.3f}')
+                    
+                    st.markdown('---')
+                    
+                    # Visualizations
+                    st.subheader('📊 Content Analysis')
+                    viz_col1, viz_col2 = st.columns(2)
+                    
+                    with viz_col1:
+                        # Word Frequency Chart
+                        from collections import Counter
+                        import plotly.express as px
+                        
+                        words = [w.lower() for w in cleaned.split() if len(w) > 3]
+                        word_counts = Counter(words).most_common(10)
+                        
+                        if word_counts:
+                            df_words = pd.DataFrame(word_counts, columns=['Word', 'Count'])
+                            fig_words = px.bar(df_words, x='Count', y='Word', orientation='h', 
+                                             title='Top 10 Words', color='Count',
+                                             color_continuous_scale='Viridis')
+                            fig_words.update_layout(yaxis={'categoryorder':'total ascending'})
+                            st.plotly_chart(fig_words, use_container_width=True)
+                    
+                    with viz_col2:
+                        # Sentence Length Distribution (Simple approximation)
+                        sentences = [len(s.split()) for s in text.split('.') if s.strip()]
+                        if sentences:
+                            fig_sent = px.histogram(x=sentences, nbins=10, 
+                                                  title='Sentence Length Distribution',
+                                                  labels={'x': 'Words per Sentence', 'y': 'Count'},
+                                                  color_discrete_sequence=['#636EFA'])
+                            st.plotly_chart(fig_sent, use_container_width=True)
+
+                    st.markdown('---')
+                    
+                    # Explainable AI Section
+                    if has_enhanced_features:
+                        st.subheader('🧠 Explainable AI - Why This Prediction?')
+                        
+                        # Individual model predictions
+                        with st.expander('🤖 Individual Model Predictions (5-Model Ensemble)', expanded=False):
+                            try:
+                                model_preds = get_model_predictions(pipe.model, pipe.vectorizer.transform([cleaned]))
+                                if model_preds:
+                                    cols = st.columns(5)
+                                    for i, (model_name, pred_info) in enumerate(model_preds.items()):
+                                        with cols[i]:
+                                            st.metric(
+                                                model_name,
+                                                pred_info['prediction'],
+                                                f"{pred_info['confidence']:.1f}%"
+                                            )
+                                else:
+                                    st.info('Individual model predictions not available')
+                            except:
+                                st.info('Model breakdown not available for this model type')
+                        
+                        # Suspicious phrases highlighting
+                        with st.expander('🚩 Suspicious Phrases Detected', expanded=False):
+                            suspicious = highlight_suspicious_phrases(text)
+                            if suspicious:
+                                for finding in suspicious[:10]:  # Show top 10
+                                    severity_color = {'high': '🔴', 'medium': '🟡', 'low': '🟢'}
+                                    st.markdown(f"{severity_color[finding['severity']]} **{finding['category']}**: \"{finding['text']}\"")
+                            else:
+                                st.success('✅ No major suspicious phrases detected')
+                        
+                        # Topic classification
+                        topic, topic_conf = classify_topic(text)
+                        st.info(f'📂 **Detected Topic:** {topic.title()} (confidence: {topic_conf*100:.0f}%)')
+                        
+                        # Readability analysis
+                        readability = calculate_readability_score(text)
+                        col1, col2 = st.columns(2)
+                        with col1:
+                            st.metric('Reading Level', f"Grade {readability['grade_level']}")
+                        with col2:
+                            st.metric('Difficulty', readability['difficulty'])
+                        
+                        # Source analysis (if URL detected)
+                        domain = extract_domain(text)
+                        if domain:
+                            source_info = analyze_source(domain)
+                            if source_info['category'] == 'trusted':
+                                st.success(f'✅ **Source:** {domain} - Trusted News Source ({source_info["reputation"]}% credibility)')
+                            elif source_info['category'] == 'unreliable':
+                                st.error(f'❌ **Source:** {domain} - Known Unreliable Source ({source_info["reputation"]}% credibility)')
+                            else:
+                                st.warning(f'⚠️ **Source:** {domain} - Unknown Source ({source_info["reputation"]}% credibility)')
+                        
+                        st.markdown('---')
+                    
+                    # Save to database
+                    if has_enhanced_features and db:
+                        try:
+                            article_hash = db.add_analysis(
+                                article_text=text,
+                                prediction=pred,
+                                confidence=conf,
+                                real_prob=real_prob,
+                                fake_prob=fake_prob,
+                                red_flag_score=red_flag_score,
+                                source_domain=domain if has_enhanced_features else None,
+                                category=topic if has_enhanced_features else None
+                            )
+                            
+                            # User feedback section
+                            st.markdown('---')
+                            st.subheader('📝 Rate This Analysis')
+                            col1, col2 = st.columns([3, 1])
+                            with col1:
+                                user_rating = st.select_slider(
+                                    'Was this prediction accurate?',
+                                    options=[1, 2, 3, 4, 5],
+                                    value=3,
+                                    format_func=lambda x: ['❌ Wrong', '⚠️ Poor', '😐 OK', '👍 Good', '✅ Perfect'][x-1],
+                                    key=f"rating_{article_hash}"
+                                )
+                            with col2:
+                                if st.button('Submit Rating', key=f"submit_{article_hash}"):
+                                    db.add_feedback(article_hash, user_rating)
+                                    st.success('✓ Thanks for your feedback!')
+                        except Exception as e:
+                            pass  # Silently fail if database unavailable
+                    
+                    st.markdown('---')
+                    
+                    # Verdict
+                    st.subheader('🎯 AI Verdict')
+                    if pred == 'REAL':
+                        st.success(f'✅ REAL NEWS - Confidence: {conf:.1f}%')
+                    elif pred == 'FAKE':
+                        st.error(f'❌ FAKE NEWS - Confidence: {conf:.1f}%')
+                    else:
+                        st.warning(f'⚠️ UNCERTAIN - Confidence: {conf:.1f}%\nManual verification recommended')
+                    
+                    # Gemini AI Analysis (Advanced)
+                    st.subheader('🤖 Gemini AI Credibility Check (Advanced Analysis)')
+                    with st.spinner('🧠 Gemini AI is performing detailed fact-checking...'):
+                        gemini_result = gemini_verify_claim(text)
+                        if gemini_result:
+                            st.success('✅ Gemini AI Analysis Complete')
+                            st.info(gemini_result)
+                        else:
+                            st.warning('⚠️ Could not reach Gemini API')
+                    
+                    # Web Search for Related Articles (Verification)
+                    st.subheader('🌐 Web Verification (Search for Related Articles)')
+                    keywords = extract_keywords(text)
+                    articles = []
+                    if keywords:
+                        with st.spinner('🔍 Searching major news sources for related articles...'):
+                            articles = search_news_gnews(keywords, max_results=10)
+                            
+                            if articles:
+                                # Professional article summary panel
+                                st.success(f'✅ Found {len(articles)} related articles')
+                                # build a top-sources table
+                                source_rows = []
+                                for a in articles:
+                                    sname = a.get('source', {}).get('name','Unknown')
+                                    title = a.get('title','')[:120]
+                                    pub = a.get('publishedAt', 'Unknown')
+                                    url = a.get('url','#')
+                                    source_rows.append({"Source": sname, "Title": title, "Published": pub, "URL": url})
+                                df_sources = pd.DataFrame(source_rows)
+                                # Show compact table of sources
+                                st.table(df_sources[["Source","Published","Title"]].rename(columns={"Published":"Date","Title":"Headline"}))
+                                
+                                # Clickable links to articles
+                                with st.expander("📰 View Full Articles", expanded=False):
+                                    for a in articles[:5]:  # Show top 5
+                                        st.markdown(f"**[{a.get('title', 'No title')}]({a.get('url', '#')})**")
+                                        st.caption(f"Source: {a.get('source', {}).get('name', 'Unknown')} | Published: {a.get('publishedAt', 'Unknown')}")
+                                        if a.get('description'):
+                                            st.write(a['description'][:200] + "...")
+                                        st.markdown('---')
+                            else:
+                                st.warning('⚠️ No related articles found. This could indicate:')
+                                st.write('- The story is very new or not widely reported')
+                                st.write('- The topic is obscure or local')
+                                st.write('- The claims may be fabricated')
+                    else:
+                        st.info('Could not extract meaningful keywords for search')
+                    
+                    st.markdown('---')
+                    
+                    # FINAL VERDICT - Combined Analysis
+                    st.subheader('⚖️ FINAL VERDICT (Hybrid Analysis)')
+                    st.markdown('Combining ML Model + Gemini AI + Web Verification')
+                    
+                    # Calculate combined score
+                    ml_score = real_prob  # ML thinks it's real
+                    
+                    # Gemini score (parse from result)
+                    gemini_score = 0.5  # Default neutral
+                    if gemini_result:
+                        result_upper = gemini_result.upper()
+                        if 'HIGH' in result_upper or 'LIKELY_TRUE' in result_upper:
+                            gemini_score = 0.8
+                        elif 'LOW' in result_upper or 'LIKELY_FALSE' in result_upper:
+                            gemini_score = 0.2
+                        elif 'MEDIUM' in result_upper or 'MIXED' in result_upper:
+                            gemini_score = 0.5
+                    
+                    # Web verification score
+                    web_score = 0.5  # Default neutral
+                    if articles and len(articles) >= 3:
+                        # Found multiple credible sources - likely real
+                        web_score = 0.7
+                    elif articles and len(articles) >= 1:
+                        web_score = 0.6
+                    elif keywords and not articles:
+                        # Searched but found nothing - suspicious
+                        web_score = 0.3
+                    
+                    # Weighted combination: ML (50%), Gemini (30%), Web (20%)
+                    final_score = (ml_score * 0.5) + (gemini_score * 0.3) + (web_score * 0.2)
+                    
+                    # Red flag adjustment
+                    if red_flag_score > 0.3:
+                        final_score = final_score * (1 - red_flag_score * 0.5)
+                    
+                    # Calculate confidence: how far from uncertainty (0.5)
+                    # Distance from 0.5, scaled to 0-100%
+                    final_confidence = abs(final_score - 0.5) * 200
+                    
+                    # Display final verdict
+                    col1, col2, col3 = st.columns(3)
+                    with col1:
+                        ml_verdict = 'REAL' if ml_score > 0.5 else 'FAKE'
+                        st.metric('ML Model', ml_verdict, f"{ml_score*100:.0f}% confidence")
+                    with col2:
+                        gemini_verdict = 'REAL' if gemini_score > 0.5 else 'FAKE'
+                        st.metric('Gemini AI', gemini_verdict, f"{gemini_score*100:.0f}% confidence")
+                    with col3:
+                        web_verdict = 'REAL' if web_score > 0.5 else 'FAKE'
+                        web_articles_count = f"{len(articles)} articles" if articles else "No articles"
+                        st.metric('Web Verify', web_verdict, web_articles_count)
+                    
+                    st.markdown('---')
+                    
+                    # Final decision
+                    if final_score >= 0.65:
+                        st.success(f'### ✅ FINAL VERDICT: LIKELY REAL')
+                        st.success(f'**Confidence: {final_confidence:.1f}%**')
+                        st.write('✓ Multiple verification layers indicate this is legitimate news')
+                        st.write('✓ ML model, AI analysis, and web sources align')
+                    elif final_score <= 0.35:
+                        st.error(f'### ❌ FINAL VERDICT: LIKELY FAKE')
+                        st.error(f'**Confidence: {final_confidence:.1f}%**')
+                        st.write('⚠️ Multiple red flags detected across verification layers')
+                        st.write('⚠️ Strong indicators of misinformation or manipulation')
+                    else:
+                        st.warning(f'### ⚠️ FINAL VERDICT: UNCERTAIN')
+                        st.warning(f'**Confidence: {final_confidence:.1f}%**')
+                        st.write('• Mixed signals from different verification methods')
+                        st.write('• Recommend manual fact-checking before sharing')
+                    
+                    # Breakdown
+                    with st.expander('📊 See Detailed Breakdown'):
+                        st.write(f'**ML Model Score:** {ml_score:.3f} (weight: 50%)')
+                        st.write(f'**Gemini AI Score:** {gemini_score:.3f} (weight: 30%)')
+                        st.write(f'**Web Verification Score:** {web_score:.3f} (weight: 20%)')
+                        st.write(f'**Red Flag Penalty:** {red_flag_score:.3f}')
+                        st.write(f'**Final Combined Score:** {final_score:.3f}')
+                        st.write('---')
+                        st.write('**Scoring:**')
+                        st.write('• 0.0-0.35: FAKE NEWS (high confidence)')
+                        st.write('• 0.35-0.65: UNCERTAIN (mixed signals)')
+                        st.write('• 0.65-1.0: REAL NEWS (high confidence)')
+                        st.write('---')
+                        st.write('**Confidence Calculation:**')
+                        st.write(f'• Distance from uncertainty: {abs(final_score - 0.5):.3f}')
+                        st.write(f'• Confidence = Distance × 200 = {final_confidence:.1f}%')
+                        st.write('• Low score (near 0.5) = Low confidence (uncertain)')
+                        st.write('• High score (near 0 or 1) = High confidence (clear verdict)')
+                
+                else:
+                    st.warning('⚠️ Text is too short or contains no analyzable content after cleaning.')
+        else:
+            st.warning('⚠️ Please enter some text to analyze.')

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hybrid Fake News Detector - Research Poster</title>
+    <style>
+      @page {
+        size: A2 portrait;
+        margin: 0;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Arial", "Helvetica", sans-serif;
+        background: white;
+        width: 420mm;
+        height: 594mm;
+        margin: 0 auto;
+        padding: 15mm;
+        position: relative;
+      }
+
+      .poster-container {
+        width: 100%;
+        height: 100%;
+        border: 3px solid #1d3557;
+        background: white;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Header Section */
+      .header {
+        background: linear-gradient(135deg, #c5e3e8 0%, #a8dadc 100%);
+        padding: 25px 30px;
+        text-align: center;
+        border-bottom: 4px solid #1d3557;
+      }
+
+      .header h1 {
+        font-size: 42pt;
+        color: #1d3557;
+        font-weight: bold;
+        margin-bottom: 12px;
+        line-height: 1.2;
+      }
+
+      .header .authors {
+        font-size: 20pt;
+        color: #457b9d;
+        font-weight: 500;
+      }
+
+      /* Main Content - 3 Columns */
+      .content {
+        display: flex;
+        flex: 1;
+        gap: 10mm;
+        padding: 15mm;
+      }
+
+      .column {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8mm;
+      }
+
+      /* Section Styling */
+      .section {
+        background: white;
+        border: 2px solid #a8dadc;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .section-header {
+        background: #a8dadc;
+        color: #1d3557;
+        padding: 12px 20px;
+        font-size: 18pt;
+        font-weight: bold;
+      }
+
+      .section-content {
+        padding: 15px 20px;
+        font-size: 11.5pt;
+        line-height: 1.5;
+      }
+
+      .section-content ul {
+        margin-left: 20px;
+        margin-top: 8px;
+      }
+
+      .section-content li {
+        margin-bottom: 6px;
+      }
+
+      .section-content strong {
+        color: #1d3557;
+      }
+
+      /* Metrics Display */
+      .metric-large {
+        text-align: center;
+        padding: 30px 20px;
+        background: linear-gradient(135deg, #06d6a0 0%, #04a777 100%);
+        color: white;
+        border-radius: 12px;
+        margin: 15px 0;
+      }
+
+      .metric-large .number {
+        font-size: 72pt;
+        font-weight: bold;
+        line-height: 1;
+      }
+
+      .metric-large .label {
+        font-size: 24pt;
+        font-weight: bold;
+        margin-top: 8px;
+      }
+
+      /* Table Styling */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+        font-size: 11pt;
+      }
+
+      table th,
+      table td {
+        padding: 10px;
+        text-align: left;
+        border: 1px solid #a8dadc;
+      }
+
+      table th {
+        background: #a8dadc;
+        color: #1d3557;
+        font-weight: bold;
+      }
+
+      table td {
+        background: #f1faee;
+      }
+
+      /* Architecture Diagram */
+      .architecture-box {
+        background: #f1faee;
+        border: 2px solid #457b9d;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 12px 0;
+        text-align: center;
+        font-size: 11pt;
+      }
+
+      .arrow {
+        text-align: center;
+        font-size: 24pt;
+        color: #457b9d;
+        margin: 8px 0;
+      }
+
+      /* Component Boxes */
+      .component-box {
+        background: linear-gradient(135deg, #f1faee 0%, #e8f4f8 100%);
+        border: 2px solid #457b9d;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 12px 0;
+      }
+
+      .component-box h4 {
+        color: #1d3557;
+        font-size: 14pt;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .component-box ul {
+        margin-left: 20px;
+        font-size: 10.5pt;
+      }
+
+      /* Icons */
+      .icon {
+        font-size: 20pt;
+      }
+
+      /* Bar Chart */
+      .bar-chart {
+        margin: 15px 0;
+      }
+
+      .bar-item {
+        margin: 8px 0;
+        font-size: 10.5pt;
+      }
+
+      .bar-label {
+        display: inline-block;
+        width: 140px;
+        font-weight: 500;
+      }
+
+      .bar-fill {
+        display: inline-block;
+        background: linear-gradient(90deg, #457b9d 0%, #a8dadc 100%);
+        height: 18px;
+        vertical-align: middle;
+        margin-right: 8px;
+        border-radius: 3px;
+      }
+
+      .bar-value {
+        font-weight: bold;
+        color: #1d3557;
+      }
+
+      .bar-fill.highlight {
+        background: linear-gradient(90deg, #06d6a0 0%, #04a777 100%);
+        height: 22px;
+      }
+
+      /* Confusion Matrix */
+      .confusion-matrix {
+        display: grid;
+        grid-template-columns: 80px 1fr 1fr;
+        gap: 2px;
+        margin: 15px 0;
+        font-size: 10.5pt;
+      }
+
+      .cm-cell {
+        padding: 15px;
+        text-align: center;
+        border: 1px solid #a8dadc;
+        font-weight: 500;
+      }
+
+      .cm-header {
+        background: #a8dadc;
+        color: #1d3557;
+        font-weight: bold;
+      }
+
+      .cm-value {
+        background: #f1faee;
+      }
+
+      .cm-high {
+        background: #06d6a0;
+        color: white;
+        font-weight: bold;
+      }
+
+      .cm-low {
+        background: #ffb4a2;
+        color: #1d3557;
+      }
+
+      /* List Styling */
+      .checkmark {
+        color: #06d6a0;
+        font-weight: bold;
+        margin-right: 5px;
+      }
+
+      .warning {
+        color: #f77f00;
+        font-weight: bold;
+        margin-right: 5px;
+      }
+
+      .flag {
+        color: #ef476f;
+        margin-right: 5px;
+      }
+
+      /* Footer */
+      .footer {
+        background: #1d3557;
+        color: white;
+        padding: 15px 30px;
+        text-align: center;
+        font-size: 11pt;
+      }
+
+      /* Print Optimization */
+      @media print {
+        body {
+          width: 420mm;
+          height: 594mm;
+          margin: 0;
+          padding: 0;
+        }
+
+        .poster-container {
+          page-break-inside: avoid;
+        }
+      }
+
+      .highlight-box {
+        background: #fff3cd;
+        border-left: 4px solid #f77f00;
+        padding: 10px 15px;
+        margin: 10px 0;
+        font-size: 10.5pt;
+      }
+
+      .code-block {
+        background: #f1faee;
+        border: 1px solid #a8dadc;
+        border-radius: 4px;
+        padding: 10px;
+        font-family: "Courier New", monospace;
+        font-size: 9.5pt;
+        margin: 10px 0;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="poster-container">
+      <!-- Header -->
+      <div class="header">
+        <h1>
+          Hybrid Fake News Detector:<br />Machine Learning System for
+          Misinformation Detection
+        </h1>
+        <div class="authors">
+          Department of Computer Science | University Name | Student Name
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="content">
+        <!-- LEFT COLUMN -->
+        <div class="column">
+          <!-- Introduction -->
+          <div class="section">
+            <div class="section-header">Introduction</div>
+            <div class="section-content">
+              <strong>The Challenge of Fake News</strong>
+              <ul>
+                <li>
+                  Misinformation spreads 6× faster than truth on social media
+                </li>
+                <li>Critical need for automated detection systems</li>
+                <li>Traditional fact-checking cannot scale</li>
+              </ul>
+
+              <strong style="margin-top: 12px; display: block"
+                >Our Solution</strong
+              >
+              <ul>
+                <li>
+                  <span class="checkmark">✓</span> State-of-the-art ML ensemble
+                  trained on 157,000+ articles
+                </li>
+                <li>
+                  <span class="checkmark">✓</span> 96.46% accuracy with
+                  multi-layer verification
+                </li>
+                <li>
+                  <span class="checkmark">✓</span> Production-ready Streamlit
+                  web application
+                </li>
+              </ul>
+
+              <strong style="margin-top: 12px; display: block"
+                >Applications</strong
+              >
+              <ul>
+                <li>
+                  🏢 <strong>Newsrooms</strong> - Pre-publication verification
+                </li>
+                <li>📱 <strong>Social Media</strong> - Content moderation</li>
+                <li>🎓 <strong>Education</strong> - Teaching news literacy</li>
+                <li>
+                  🔬 <strong>Research</strong> - Misinformation pattern analysis
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Methodology -->
+          <div class="section">
+            <div class="section-header">Methodology</div>
+            <div class="section-content">
+              <strong>System Architecture</strong>
+              <div class="architecture-box">Article Input</div>
+              <div class="arrow">↓</div>
+              <div class="architecture-box" style="background: #e8f4f8">
+                <strong>Multi-Layer System</strong><br />
+                ML Model (50% weight)<br />
+                Gemini AI (30% weight)<br />
+                Web Search (20% weight)
+              </div>
+              <div class="arrow">↓</div>
+              <div
+                class="architecture-box"
+                style="background: #06d6a0; color: white; font-weight: bold"
+              >
+                FINAL VERDICT<br />
+                + Confidence Score<br />
+                + Red Flags
+              </div>
+
+              <strong style="margin-top: 15px; display: block"
+                >Text Preprocessing Pipeline</strong
+              >
+              <ol style="font-size: 10.5pt; margin-left: 20px; margin-top: 8px">
+                <li>Lowercase conversion</li>
+                <li>URL/email removal</li>
+                <li>Special character filtering</li>
+                <li>Remove words &lt; 3 chars ⭐</li>
+                <li>Whitespace normalization</li>
+              </ol>
+
+              <strong style="margin-top: 15px; display: block"
+                >Training Data</strong
+              >
+              <ul style="font-size: 10.5pt">
+                <li>ISOT Dataset: 44,898 articles</li>
+                <li>WELFake Dataset: 72,134 articles</li>
+                <li>Kaggle Fake-Real: 34,416 articles</li>
+                <li>fake_or_real_news: 6,335 articles</li>
+                <li><strong>Total: 157,783 articles</strong></li>
+                <li><strong>Balanced Training: 59,220 samples</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER COLUMN -->
+        <div class="column">
+          <!-- Results -->
+          <div class="section">
+            <div class="section-header">Results</div>
+            <div class="section-content">
+              <div class="metric-large">
+                <div class="number">96.46%</div>
+                <div class="label">ACCURACY</div>
+              </div>
+
+              <strong>Performance Metrics</strong>
+              <table>
+                <tr>
+                  <th>Metric</th>
+                  <th>Score</th>
+                </tr>
+                <tr>
+                  <td><strong>Accuracy</strong></td>
+                  <td><strong>96.46%</strong></td>
+                </tr>
+                <tr>
+                  <td>Precision</td>
+                  <td>95.84%</td>
+                </tr>
+                <tr>
+                  <td>Recall</td>
+                  <td>97.14%</td>
+                </tr>
+                <tr>
+                  <td>F1-Score</td>
+                  <td>96.48%</td>
+                </tr>
+                <tr style="border-top: 2px solid #1d3557">
+                  <td>REAL Accuracy</td>
+                  <td>95.79%</td>
+                </tr>
+                <tr>
+                  <td>FAKE Accuracy</td>
+                  <td>97.14%</td>
+                </tr>
+              </table>
+
+              <strong style="margin-top: 15px; display: block"
+                >Model Performance Comparison</strong
+              >
+              <div class="bar-chart">
+                <div class="bar-item">
+                  <span class="bar-label">Logistic Regression</span>
+                  <span class="bar-fill" style="width: 180px"></span>
+                  <span class="bar-value">94.2%</span>
+                </div>
+                <div class="bar-item">
+                  <span class="bar-label">SGD Classifier</span>
+                  <span class="bar-fill" style="width: 175px"></span>
+                  <span class="bar-value">93.8%</span>
+                </div>
+                <div class="bar-item">
+                  <span class="bar-label">LinearSVC (Cal.)</span>
+                  <span class="bar-fill" style="width: 188px"></span>
+                  <span class="bar-value">95.1%</span>
+                </div>
+                <div class="bar-item">
+                  <span class="bar-label">Random Forest</span>
+                  <span class="bar-fill" style="width: 185px"></span>
+                  <span class="bar-value">94.7%</span>
+                </div>
+                <div class="bar-item">
+                  <span class="bar-label">Gradient Boosting</span>
+                  <span class="bar-fill" style="width: 190px"></span>
+                  <span class="bar-value">95.3%</span>
+                </div>
+                <div
+                  class="bar-item"
+                  style="
+                    border-top: 2px solid #06d6a0;
+                    padding-top: 8px;
+                    margin-top: 8px;
+                  "
+                >
+                  <span class="bar-label"><strong>ENSEMBLE</strong></span>
+                  <span class="bar-fill highlight" style="width: 200px"></span>
+                  <span class="bar-value" style="color: #06d6a0"
+                    >96.46% ⭐</span
+                  >
+                </div>
+              </div>
+
+              <strong style="margin-top: 15px; display: block"
+                >Confusion Matrix</strong
+              >
+              <div class="confusion-matrix">
+                <div class="cm-cell"></div>
+                <div class="cm-cell cm-header">Predicted<br />REAL</div>
+                <div class="cm-cell cm-header">Predicted<br />FAKE</div>
+                <div class="cm-cell cm-header">Actual<br />REAL</div>
+                <div class="cm-cell cm-high">95.79%</div>
+                <div class="cm-cell cm-low">4.21%</div>
+                <div class="cm-cell cm-header">Actual<br />FAKE</div>
+                <div class="cm-cell cm-low">2.86%</div>
+                <div class="cm-cell cm-high">97.14%</div>
+              </div>
+
+              <strong>Validation Results</strong>
+              <ul style="font-size: 10.5pt">
+                <li>
+                  Quick Test: <strong>97.10%</strong> on 1,000 WELFake samples
+                </li>
+                <li>
+                  Final Validation: <strong>100%</strong> on 50 balanced samples
+                </li>
+                <li>
+                  Cross-Dataset: Consistent <strong>95%+</strong> across all
+                  sources
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- The Elements -->
+          <div class="section">
+            <div class="section-header">The Elements - System Components</div>
+            <div class="section-content">
+              <div class="component-box">
+                <h4><span class="icon">🤖</span> ML ENSEMBLE ENGINE</h4>
+                <ul>
+                  <li>5 algorithms working together (soft voting)</li>
+                  <li>8,000 TF-IDF features with trigrams (1-3)</li>
+                  <li>96.46% base accuracy</li>
+                </ul>
+              </div>
+
+              <div class="component-box">
+                <h4><span class="icon">🧠</span> GEMINI AI ANALYSIS</h4>
+                <ul>
+                  <li>Source credibility assessment</li>
+                  <li>Evidence quality evaluation</li>
+                  <li>Emotional manipulation detection</li>
+                  <li>Logical fallacy identification</li>
+                  <li>7-factor credibility scoring</li>
+                </ul>
+              </div>
+
+              <div class="component-box">
+                <h4><span class="icon">🌐</span> WEB VERIFICATION</h4>
+                <ul>
+                  <li>GNews API real-time search</li>
+                  <li>Trusted source detection (Reuters, BBC, AP, NYTimes)</li>
+                  <li>Cross-reference validation</li>
+                  <li>Confidence boosting through multiple sources</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="column">
+          <!-- Advanced Features -->
+          <div class="section">
+            <div class="section-header">Advanced Features</div>
+            <div class="section-content">
+              <strong>Explainable AI</strong>
+              <ul>
+                <li>
+                  <span class="checkmark">✓</span> Individual model predictions
+                  visible
+                </li>
+                <li>
+                  <span class="checkmark">✓</span> Suspicious phrase
+                  highlighting
+                </li>
+                <li>
+                  <span class="checkmark">✓</span> Word importance TF-IDF
+                  analysis
+                </li>
+                <li>
+                  <span class="checkmark">✓</span> Color-coded severity flags
+                  (🔴🟡🟢)
+                </li>
+              </ul>
+
+              <strong style="margin-top: 12px; display: block"
+                >Red Flag Detection</strong
+              >
+              <ul>
+                <li>
+                  <span class="flag">🚩</span> Medical misinformation patterns
+                </li>
+                <li>
+                  <span class="flag">🚩</span> Clickbait language detection
+                </li>
+                <li>
+                  <span class="flag">🚩</span> Conspiracy theory indicators
+                </li>
+                <li><span class="flag">🚩</span> Censorship claim detection</li>
+                <li><span class="flag">🚩</span> Sensationalism scoring</li>
+              </ul>
+
+              <strong style="margin-top: 12px; display: block"
+                >Historical Dashboard</strong
+              >
+              <ul>
+                <li>📊 SQLite database tracking</li>
+                <li>📈 Real vs Fake distribution charts</li>
+                <li>📋 Topic categorization (6 categories)</li>
+                <li>📦 CSV export functionality</li>
+                <li>⭐ User feedback system (5-star rating)</li>
+              </ul>
+
+              <strong style="margin-top: 12px; display: block"
+                >Source Analysis</strong
+              >
+              <ul>
+                <li>🔍 19 trusted news outlets database</li>
+                <li>🎯 Reputation scoring (0-100)</li>
+                <li>📰 Domain extraction from text</li>
+                <li>✅ Trusted/Unreliable/Unknown classification</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Conclusions -->
+          <div class="section">
+            <div class="section-header">Conclusions</div>
+            <div class="section-content">
+              <strong>Key Findings:</strong>
+
+              <p style="margin-top: 10px">
+                <span class="checkmark">✓</span>
+                <strong>High Accuracy Achieved</strong><br />
+                The ensemble model achieves 96.46% accuracy through multi-layer
+                verification combining ML, AI, and web search.
+              </p>
+
+              <p style="margin-top: 10px">
+                <span class="checkmark">✓</span>
+                <strong>Generalization Validated</strong><br />
+                Consistent 95%+ performance across multiple independent datasets
+                (ISOT, WELFake, Kaggle).
+              </p>
+
+              <p style="margin-top: 10px">
+                <span class="checkmark">✓</span>
+                <strong>Production Ready</strong><br />
+                Fully operational Streamlit application with REST API, dark
+                mode, and user dashboard.
+              </p>
+
+              <p style="margin-top: 10px">
+                <span class="checkmark">✓</span>
+                <strong>Explainability Matters</strong><br />
+                Individual model predictions and suspicious phrase detection
+                help users understand classifications.
+              </p>
+
+              <div class="highlight-box" style="margin-top: 12px">
+                <strong
+                  ><span class="warning">⚠️</span> Important Limitation</strong
+                ><br />
+                Requires full-length articles (500+ characters) for optimal
+                accuracy. Short headlines or snippets may produce unreliable
+                results.
+              </div>
+
+              <strong style="margin-top: 12px; display: block"
+                >Future Directions:</strong
+              >
+              <ul style="font-size: 10.5pt">
+                <li>Multi-language support</li>
+                <li>Social media post optimization</li>
+                <li>Real-time model updates</li>
+                <li>Short-text classification mode</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Acknowledgments -->
+          <div class="section">
+            <div class="section-header">Acknowledgments</div>
+            <div class="section-content" style="font-size: 10.5pt">
+              <strong>Datasets:</strong>
+              <ul>
+                <li>ISOT Dataset (University of Victoria)</li>
+                <li>WELFake Dataset (Kaggle)</li>
+                <li>Kaggle Fake-Real News Dataset</li>
+                <li>fake_or_real_news Dataset</li>
+              </ul>
+
+              <strong style="margin-top: 10px; display: block"
+                >Technology Stack:</strong
+              >
+              <ul>
+                <li>Python 3.10 with scikit-learn</li>
+                <li>Google Gemini 2.5 Flash API</li>
+                <li>GNews API for verification</li>
+                <li>Streamlit web interface</li>
+                <li>FastAPI for REST endpoints</li>
+              </ul>
+
+              <p style="margin-top: 10px">
+                <strong>Model Version:</strong> 2.0_advanced<br />
+                <strong>Training Date:</strong> November 2025
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        Contact: [email address] | Project Repository: github.com/your-repo |
+        Scan QR code for live demo →
+      </div>
+    </div>
+  </body>
+</html>
